@@ -1,0 +1,14 @@
+CREATE TABLE "accounts" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "type" TEXT NOT NULL, "currency_code" TEXT NOT NULL, "opening_balance_minor" INTEGER NOT NULL DEFAULT 0, "is_archived" INTEGER NOT NULL DEFAULT 0 CHECK ("is_archived" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "app_settings" ("key" TEXT NOT NULL, "value_json" TEXT NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("key"));
+CREATE TABLE "categories" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "parent_id" TEXT NULL REFERENCES categories (id), "kind" TEXT NOT NULL, "icon_key" TEXT NOT NULL, "color_key" TEXT NOT NULL, "is_system" INTEGER NOT NULL DEFAULT 0 CHECK ("is_system" IN (0, 1)), "is_archived" INTEGER NOT NULL DEFAULT 0 CHECK ("is_archived" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
+CREATE TABLE "domain_events" ("id" TEXT NOT NULL, "event_type" TEXT NOT NULL, "payload_json" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "processed_at" INTEGER NULL, "attempts" INTEGER NOT NULL DEFAULT 0, "last_error" TEXT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "transaction_splits" ("id" TEXT NOT NULL, "transaction_id" TEXT NOT NULL REFERENCES transactions (id) ON DELETE CASCADE, "category_id" TEXT NOT NULL REFERENCES categories (id), "amount_minor" INTEGER NOT NULL, "note" TEXT NULL, PRIMARY KEY ("id"), CHECK (amount_minor > 0));
+CREATE TABLE "transaction_tags" ("transaction_id" TEXT NOT NULL REFERENCES transactions (id) ON DELETE CASCADE, "tag" TEXT NOT NULL, PRIMARY KEY ("transaction_id", "tag"));
+CREATE TABLE "transactions" ("id" TEXT NOT NULL, "type" TEXT NOT NULL, "status" TEXT NOT NULL, "amount_minor" INTEGER NOT NULL, "currency_code" TEXT NOT NULL, "account_id" TEXT NOT NULL REFERENCES accounts (id), "counter_account_id" TEXT NULL REFERENCES accounts (id), "occurred_at_utc" INTEGER NOT NULL, "timezone_id" TEXT NOT NULL, "merchant" TEXT NULL, "note" TEXT NULL, "created_at" INTEGER NOT NULL, "voided_at" INTEGER NULL, PRIMARY KEY ("id"), CHECK (amount_minor > 0), CHECK ((type = 'transfer' AND counter_account_id IS NOT NULL AND counter_account_id <> account_id) OR (type <> 'transfer' AND counter_account_id IS NULL)));
+CREATE INDEX idx_events_pending ON domain_events (processed_at, created_at);
+CREATE INDEX idx_split_category_tx ON transaction_splits (category_id, transaction_id);
+CREATE INDEX idx_split_tx ON transaction_splits (transaction_id);
+CREATE INDEX idx_tag_tag ON transaction_tags (tag);
+CREATE INDEX idx_tx_account_time ON transactions (account_id, occurred_at_utc);
+CREATE INDEX idx_tx_counter_time ON transactions (counter_account_id, occurred_at_utc);
+CREATE INDEX idx_tx_status_time ON transactions (status, occurred_at_utc);

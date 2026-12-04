@@ -1,0 +1,20 @@
+{
+  "id": "supertonic-3",
+  "kind": "supertonic",
+  "display_name": "Supertonic 3 (bawaan)",
+  "source_archive": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+  "license": "Code MIT, model OpenRAIL-M (Supertone Inc.) - see LICENSE / https://huggingface.co/Supertone/supertonic-3",
+  "files": [
+    "duration_predictor.int8.onnx",
+    "text_encoder.int8.onnx",
+    "vector_estimator.int8.onnx",
+    "vocoder.int8.onnx",
+    "tts.json",
+    "unicode_indexer.bin",
+    "voice.bin"
+  ],
+  "num_speakers": 10,
+  "speaker_female": [true, true, true, true, true, false, false, false, false, false],
+  "speaker_hz": [193, 215, 168, 199, 168, 142, 97, 111, 124, 88],
+  "calibration_note": "Median pitch per speaker averaged over four calibrations (YIN), desktop + Android emulator, 2026-11-30."
+}

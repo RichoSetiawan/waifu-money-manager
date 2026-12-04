@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Repositories use the core query builder + typed SQL; the
+          # generated "manager" API is not used.
+          generate_manager: false
+          # Keep generated companions/data classes aligned with SQL names.
+          named_parameters: false
